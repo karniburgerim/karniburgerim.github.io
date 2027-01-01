@@ -8,6 +8,8 @@ window.SOURCES = {
   T: ['Time Out תל אביב, מאי 2026', ''],
   M: ['mako, יוני 2025', 'https://www.mako.co.il/food-restaurants/best/Article-7a87dafbf9d5791026.htm'],
   K: ['מפת ההמבורגרים של ynet, פברואר 2025', ''],
+  N: ['mako, אוקטובר 2026', 'https://www.mako.co.il/food-restaurants/restaurant-news/Article-2d9a470a19f21a1027.htm'],
+  P: ['וואלה, נובמבר 2026', 'https://food.walla.co.il/item/3874617'],
   H: ['המבורגיגי', 'https://hamburgigi.co.il/list']
 };
 window.WISHLIST = [
@@ -62,6 +64,7 @@ window.WISHLIST = [
   {"id": "makom", "name": "מקום של בשר", "city": "תל אביב", "lat": 32.06355, "lon": 34.76863, "address": "שבזי 64", "src": ["T"]},
   {"id": "meatbar", "name": "מיטבר", "city": "תל אביב", "lat": 32.07913, "lon": 34.78015, "address": "שדרות ח\"ן 52", "src": ["T"]},
   {"id": "jagger", "name": "ג'אגר", "city": "קריית אונו", "lat": 32.03663, "lon": 34.86559, "address": "השדרה האקדמית 1", "src": ["Y", "W", "V", "K", 8.0]},
+  {"id": "white-kiryat-ono", "name": "White", "city": "קריית אונו", "lat": 32.04616, "lon": 34.86718, "address": "המעגל 58, מרכז מסחרי רימון", "src": ["N", "P"]},
   {"id": "elbarrio", "name": "אל בריו", "city": "רמת גן", "lat": 32.08628, "lon": 34.81164, "address": "ז'בוטינסקי 62", "src": ["Y", 7.5]},
   {"id": "garage", "name": "הגראז'", "city": "ראשון לציון", "lat": 31.94704, "lon": 34.80183, "address": "הרצל 151", "src": ["Y", "V", "M"]},
   {"id": "memphis", "name": "ממפיס", "city": "פתח תקווה", "lat": 32.08999, "lon": 34.86011, "address": "תוצרת הארץ 17", "src": ["Y", "K"]},
