@@ -109,7 +109,7 @@ footer small{flex-basis:100%;font-size:13px}
 <footer><div>
  <div><h2>לאן ניסע עכשיו?</h2><p>מכירים המבורגרייה שחייבת להיות על המפה? כתבו לנו בתגובות לסרטונים.</p></div>
  <div class="links"><a href="https://www.youtube.com/@karniburgerim">YouTube</a><a href="https://www.instagram.com/karniburgerim/">Instagram</a><a href="https://www.tiktok.com/@karniburgerim">TikTok</a><a href="https://www.facebook.com/karniburgerim">Facebook</a></div>
- <small>רק ההמבורגרים נכנסים לממוצע, בלי תוספות ומנות אחרות. התמונות נוצרו בעזרת AI. נתוני המפה: OpenStreetMap ו-Overture Maps.</small>
+ <small>כל הדירוגים והציונים הם דעתנו האישית, לפי הטעם שלנו בלבד, ולא דירוג רשמי או מקצועי. אצלכם זה יכול להיות אחרת. רק ההמבורגרים נכנסים לממוצע, בלי תוספות ומנות אחרות. התמונות נוצרו בעזרת AI. נתוני המפה: OpenStreetMap ו-Overture Maps.</small>
 </div></footer>
 <script src="leaflet.js"></script>
 <script src="leaflet.markercluster.js"></script>
@@ -206,7 +206,7 @@ const score=n=>`<span class="sc" role="img" aria-label="${num(n)} מתוך 5"><s
 const dish=d=>`<li class="dish"><div class="row"><span>${esc(d.name)}${d.price?` <small>${+d.price} ₪</small>`:''}</span>${score(d.score)}</div>${d.text?`<p>${esc(d.text)}</p>`:''}</li>`;
 function show(id){
  const p=byId(id);if(!p)return;
- $('#review').innerHTML=`<div class="in"><div class="head"><div><h2>${esc(p.name)}</h2><p>${esc(p.city)}, ${esc(p.date)}</p></div><div class="avg"><b>${num(avg(p))}</b><span>ממוצע של ${p.burgers.length===1?'המבורגר אחד':p.burgers.length+' המבורגרים'}</span></div></div>
+ $('#review').innerHTML=`<div class="in"><div class="head"><div><h2>${esc(p.name)}</h2><p>${esc(p.city)}, ${esc(p.date)}</p></div><div class="avg"><b>${num(avg(p))}</b><span>ממוצע של ${p.burgers.length===1?'המבורגר אחד':p.burgers.length+' המבורגרים'}, לפי הטעם שלנו בלבד</span></div></div>
  <div><div class="shot">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.photoAlt||'')}">`:''}</div><div class="info"><p>${esc(p.address)}</p><p>טלפון <bdi>${esc(p.phone)}</bdi></p><p>${esc(p.kosher)}. המחירים לפי התפריט, ${esc(p.date)}.</p></div><div class="links"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.address)}">ניווט</a>${Object.entries(p.videos).map(([n,u])=>`<a href="${esc(u)}">${esc(n)}</a>`).join('')}</div></div>
  <div><h3>ההמבורגרים</h3><ul>${p.burgers.map(dish).join('')}</ul>${p.sides.length?`<h3 class="sides">מסביב להמבורגר (לא נכנס לממוצע)</h3><ul>${p.sides.map(dish).join('')}</ul>`:''}</div></div>`;
 }
