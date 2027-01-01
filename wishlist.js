@@ -1,7 +1,9 @@
 // המבורגריות מומלצות שעוד לא ביקרנו בהן. הן מופיעות על המפה באפור ועם ציון 0.
 // אחרי ביקור: מוסיפים את המסעדה ל-places.js עם אותו id, והיא נעלמת מכאן לבד.
 // src = איפה היא מומלצת (ראו SOURCES), ומספר הוא הציון שלה באתר המבורגיגי מתוך 10. approx = המיקום משוער.
+// opens = המקום עוד לא נפתח, ומתי הפתיחה צפויה. מוחקים את השדה כשהמקום נפתח.
 window.SOURCES = {
+  I: ['ישראל היום, דצמבר 2026 (כתבה על הפתיחה)', 'https://www.israelhayom.co.il/food/food-news/article/22155978'],
   Y: ['40 ההמבורגרים הטובים של ynet, דצמבר 2026', 'https://www.ynet.co.il/food/foodreviews/article/bxkuyoeie'],
   W: ['וואלה, דירוג הקהל, מאי 2026', 'https://food.walla.co.il/item/3841339'],
   V: ['ההמבורגרים הטעימים של ynet, מאי 2026', 'https://www.ynet.co.il/food/foodreviews/article/hytfwksefe'],
@@ -31,6 +33,7 @@ window.WISHLIST = [
   {"id": "manhattan", "name": "מנהטן", "city": "חיפה", "lat": 32.8205, "lon": 34.9999, "address": "קדושי בגדאד 2", "src": [9.0]},
   {"id": "libira", "name": "ליבירה", "city": "חיפה", "lat": 32.81926, "lon": 35.00053, "address": "הנמל 26", "src": [8.1]},
   {"id": "masgeria", "name": "המסגריה בורגר בר", "city": "צומת תל יוסף", "lat": 32.5561, "lon": 35.3997, "address": "ליד תחנת הדלק בצומת תל יוסף", "src": ["V"], "approx": true},
+  {"id": "marvin-zichron", "name": "Marvin Meat House", "city": "זכרון יעקב", "lat": 32.56927, "lon": 34.9334, "address": "קניון מול זכרון", "src": ["I"], "opens": "פברואר 2027"},
   {"id": "pizzibigi", "name": "פיצי ביגי", "city": "בנימינה", "lat": 32.51697, "lon": 34.92897, "address": "צומת ברניצקי", "src": ["M"]},
   {"id": "guys", "name": "גאי'ס בורגר", "city": "פרדס חנה", "lat": 32.47635, "lon": 34.9768, "address": "דרך הבנים 17", "src": ["M"]},
   {"id": "bono", "name": "בונו", "city": "עמק חפר", "lat": 32.40055, "lon": 34.89748, "address": "פארק התעשיות עמק חפר", "src": ["Y"]},

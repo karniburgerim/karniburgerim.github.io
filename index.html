@@ -127,6 +127,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'
 const avg=p=>p.todo?0:p.burgers.reduce((s,b)=>s+b.score,0)/p.burgers.length,num=n=>String(+n.toFixed(2));
 const been=PLACES.slice().sort((a,b)=>avg(b)-avg(a)),todo=WISHLIST.filter(w=>!PLACES.some(p=>p.id===w.id)).map(w=>({...w,todo:true}));
 const places=[...been,...todo],byId=id=>places.find(p=>p.id===id);
+const state=p=>p.opens?'פתיחה צפויה ב'+p.opens:'עוד לא ביקרנו';
 let filter='all';const shown=()=>filter==='all'?places:filter==='been'?been:todo;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // מפה
@@ -145,7 +146,7 @@ function drawRoads(){const z=map.getZoom();roads.forEach((r,i)=>{const on=z>=[7,
 const pins=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:z=>z<9?60:66,spiderfyOnMaxZoom:true,spiderfyDistanceMultiplier:1.8,animate:!still,
  iconCreateFunction:c=>{const m=c.getAllChildMarkers(),top=Math.max(...m.map(k=>avg(k.place))),n=m.length,v=m.filter(k=>!k.place.todo).length,d=n<10?56:n<50?64:74;return L.divIcon({className:'group'+(v?'':' todo'),iconSize:[d,d],html:n+(v===n?`<small>עד ${num(top)}</small>`:v?`<small>ביקרנו ${v}</small>`:'')})}});
 const mk={};
-places.forEach(p=>{const m=L.marker([p.lat,p.lon],{title:'',alt:p.name,riseOnHover:true,icon:L.divIcon({className:'pin'+(p.todo?' todo':''),iconSize:[0,0],html:`<img src="burger.webp" alt=""><b>${num(avg(p))}</b><span><bdi>${esc(p.name)}</bdi></span>`})});m.place=p;m.on('click',()=>pick(p.id));m.on('add',()=>{const e=m.getElement();e.setAttribute('aria-label',`${p.name}, ${p.city}, ${p.todo?'עוד לא ביקרנו':`ציון ממוצע ${num(avg(p))} מתוך 5`}`);e.classList.toggle('on',p.id===cur)});mk[p.id]=m;pins.addLayer(m)});
+places.forEach(p=>{const m=L.marker([p.lat,p.lon],{title:'',alt:p.name,riseOnHover:true,icon:L.divIcon({className:'pin'+(p.todo?' todo':''),iconSize:[0,0],html:`<img src="burger.webp" alt=""><b>${num(avg(p))}</b><span><bdi>${esc(p.name)}</bdi></span>`})});m.place=p;m.on('click',()=>pick(p.id));m.on('add',()=>{const e=m.getElement();e.setAttribute('aria-label',`${p.name}, ${p.city}, ${p.todo?state(p):`ציון ממוצע ${num(avg(p))} מתוך 5`}`);e.classList.toggle('on',p.id===cur)});mk[p.id]=m;pins.addLayer(m)});
 pins.on('clusterkeypress',e=>e.originalEvent.key==='Enter'&&e.layer.zoomToBounds());
 // שמות: קודם פינים לפי ציון, ואז יישובים לפי גודל, רק מה שנכנס בלי חפיפה
 const towns=TOWNS.slice().sort((a,b)=>b[4]-a[4]),names=L.layerGroup().addTo(map);
@@ -162,7 +163,7 @@ function label(){
 const dist=p=>map.distance(me,[p.lat,p.lon])/1000,km=d=>d<1?'פחות מק"מ':(d<10?d.toFixed(1):Math.round(d))+' ק"מ';
 function list(){
  const a=me?shown().slice().sort((x,y)=>dist(x)-dist(y)):shown();
- $('#list').innerHTML=a.map(p=>`<li><button${p.todo?' class="todo"':''} data-id="${esc(p.id)}"><span><b><bdi>${esc(p.name)}</bdi></b>${esc(p.city)}${me?', '+km(dist(p)):''}${p.todo?', עוד לא ביקרנו':''}</span><strong>${num(avg(p))}</strong></button></li>`).join('');
+ $('#list').innerHTML=a.map(p=>`<li><button${p.todo?' class="todo"':''} data-id="${esc(p.id)}"><span><b><bdi>${esc(p.name)}</bdi></b>${esc(p.city)}${me?', '+km(dist(p)):''}${p.todo?', '+esc(state(p)):''}</span><strong>${num(avg(p))}</strong></button></li>`).join('');
  $('#list').scrollTop=0;return a;
 }
 let meName='';
@@ -170,7 +171,7 @@ function from(lat,lon,name){
  meName=name; me=L.latLng(lat,lon);if(mePin)mePin.remove();
  mePin=L.marker(me,{interactive:false,keyboard:false,icon:L.divIcon({className:'me',iconSize:[20,20]})}).addTo(map);
  const a=list(),n=a[0];closeCard();
- $('#msg').textContent=n?`הכי קרוב ${name}: ${n.name} ב${n.city}, ${km(dist(n))} בקו אווירי. ${n.todo?'עוד לא ביקרנו שם.':`הציון שלנו: ${num(avg(n))}.`}`:'עוד אין מסעדות על המפה.';$('#clear').hidden=false;
+ $('#msg').textContent=n?`הכי קרוב ${name}: ${n.name} ב${n.city}, ${km(dist(n))} בקו אווירי. ${n.opens?state(n)+'.':n.todo?'עוד לא ביקרנו שם.':`הציון שלנו: ${num(avg(n))}.`}`:'עוד אין מסעדות על המפה.';$('#clear').hidden=false;
  if(a.length)map.fitBounds(L.latLngBounds([me,...a.slice(0,3).filter((p,i)=>!i||dist(p)<Math.max(15,dist(n)*2)).map(p=>[p.lat,p.lon])]),{paddingTopLeft:[60,90],paddingBottomRight:[60,50],maxZoom:13});
 }
 function reset(){me=null;if(mePin)mePin.remove();$('#q').value='';$('#clear').hidden=true;tap(false);closeCard();intro();list();home()}
@@ -206,7 +207,7 @@ if(navigator.geolocation&&isSecureContext&&(pol?pol.allowsFeature('geolocation')
 function closeCard(){$('#card').hidden=true;if(cur&&mk[cur].getElement())mk[cur].getElement().classList.remove('on');cur=null}
 function pick(id){
  const p=byId(id);if(!p)return;if(!shown().includes(p))setFilter('all');closeCard();cur=id;show(id);
- $('#card').innerHTML=`<h3><bdi>${esc(p.name)}</bdi></h3><strong>${num(avg(p))}</strong><p>${esc(p.city)}${me?', '+km(dist(p)):''}${p.todo?'<br>עוד לא ביקרנו':''}</p><div><button class="see">${p.todo?'לפרטים':'לביקורת המלאה'}</button><button class="x">סגירה</button></div>`;$('#card').hidden=false;
+ $('#card').innerHTML=`<h3><bdi>${esc(p.name)}</bdi></h3><strong>${num(avg(p))}</strong><p>${esc(p.city)}${me?', '+km(dist(p)):''}${p.todo?'<br>'+esc(state(p)):''}</p><div><button class="see">${p.todo?'לפרטים':'לביקורת המלאה'}</button><button class="x">סגירה</button></div>`;$('#card').hidden=false;
  const on=()=>{if(cur!==id)return;const e=mk[id].getElement();if(e)e.classList.add('on');label()};
  const near=()=>cur===id&&pins.zoomToShowLayer(mk[id],on);
  if(map.getZoom()<12){map.once('moveend',()=>setTimeout(near,300));map.setView([p.lat,p.lon],13,{animate:!still})}else{map.panTo([p.lat,p.lon],{animate:false});near()}
@@ -226,9 +227,9 @@ function show(id){
 function showTodo(p){
  const why=p.src.map(k=>{const n=typeof k==='number',[t,u]=SOURCES[n?'H':k],x=esc(t)+(n?`, ציון ${k} מתוך 10`:'');return `<li>${u?`<a href="${esc(u)}">${x}</a>`:x}</li>`}).join('');
  const where=[p.address,p.city].filter((x,i,a)=>x&&!(i===1&&a[0]&&a[0].includes(x))).join(', ');
- $('#review').innerHTML=`<div class="in"><div class="head"><div><h2><bdi>${esc(p.name)}</bdi></h2><p>${esc(p.city)}</p></div><div class="avg todo"><b>0</b><span>עוד לא ביקרנו כאן, אז עוד אין ציון</span></div></div>
+ $('#review').innerHTML=`<div class="in"><div class="head"><div><h2><bdi>${esc(p.name)}</bdi></h2><p>${esc(p.city)}</p></div><div class="avg todo"><b>0</b><span>${p.opens?esc(state(p)):'עוד לא ביקרנו כאן'}, אז עוד אין ציון</span></div></div>
  <div><h3>איפה זה</h3><p>${esc(where)}${p.approx?'. המיקום על המפה משוער.':''}</p><p>כדאי לבדוק שעות פתיחה לפני שיוצאים.</p><div class="links"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name,p.address,p.city].filter(Boolean).join(' '))}">ניווט</a></div></div>
- <div><h3>מי ממליץ</h3><ul class="why">${why}</ul><p class="info">אכלתם כאן? כתבו לנו בתגובות לסרטונים אם כדאי לנו לבוא, ומה להזמין.</p></div></div>`;
+ <div><h3>${p.opens?'מה ידוע':'מי ממליץ'}</h3><ul class="why">${why}</ul><p class="info">${p.opens?'המקום כבר נפתח? כתבו לנו בתגובות לסרטונים.':'אכלתם כאן? כתבו לנו בתגובות לסרטונים אם כדאי לנו לבוא, ומה להזמין.'}</p></div></div>`;
 }
 home();map.addLayer(pins);map.on('zoomend moveend',label);pins.on('animationend spiderfied unspiderfied',label);label();
 const ro=new ResizeObserver(()=>{map.invalidateSize();if(!me&&!cur)home()});ro.observe($('#map'));
