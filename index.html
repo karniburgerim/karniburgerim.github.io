@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>מפת ההמבורגרים של קרניבורגרים</title>
+<meta name="description" content="כל ההמבורגריות שביקרנו בהן על מפה אחת, עם הציון הממוצע של ההמבורגרים. חפשו את העיר שלכם ומצאו את הקרובות אליכם.">
+<meta property="og:title" content="מפת ההמבורגרים של קרניבורגרים">
+<meta property="og:description" content="כל ההמבורגריות שביקרנו בהן, עם ציונים. מה הכי קרוב אליכם?">
+<meta property="og:type" content="website"><meta property="og:locale" content="he_IL">
+<meta property="og:image" content="https://karniburgerim.github.io/share.jpg"><meta property="og:url" content="https://karniburgerim.github.io/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{color-scheme:light;--y:#ffc42e;--y2:#f0ad12;--b:#35170b;--b2:#4d2614;--c:#fff3d6;--r:#c8281a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--y);color:var(--b);font:16px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}a{color:inherit}img{max-width:100%;height:auto;display:block}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--r);outline-offset:3px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);height:max(640px,min(100vh,900px))}
+.say{padding:24px max(4vw,16px) 20px 24px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.ttl{display:flex;align-items:center;gap:16px}.ttl img{width:clamp(96px,11vw,150px);flex:none}
+h1{font-size:clamp(32px,3.7vw,50px);line-height:1.05;font-weight:900;text-wrap:balance}
+.find{position:relative}.find label{font-weight:700;display:block;margin-bottom:6px}
+#q{width:100%;height:52px;border:2px solid var(--b);border-radius:14px;background:var(--c);padding:0 16px;font-size:17px}
+#q::placeholder{color:#7a5236}
+#sug{position:absolute;z-index:1200;top:100%;right:0;left:0;margin-top:4px;background:var(--c);border:2px solid var(--b);border-radius:14px;overflow:hidden}
+#sug li{padding:10px 16px;min-height:44px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}#sug small{font-size:14px}
+#sug li:hover,#sug [aria-selected=true]{background:var(--b);color:var(--c)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button,.zoom button,#card button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--b);background:transparent;font-weight:500}
+.acts [aria-pressed=true]{background:var(--b);color:var(--y)}
+#msg{font-weight:500}
+@media(min-width:701px){.few{justify-content:center;gap:18px}.few .ttl{display:block}.few .ttl img{width:clamp(150px,17vw,220px);margin-bottom:16px}.few #list{flex:none}}
+#list{display:grid;gap:8px;align-content:start;overflow-y:auto;flex:1;min-height:0;scrollbar-color:var(--b) transparent}
+#list button{width:100%;display:flex;align-items:center;gap:14px;text-align:start;background:var(--b);color:var(--c);border:0;border-radius:14px;padding:10px 16px}
+#list b{font-size:18px;display:block;line-height:1.25}#list span{flex:1;font-size:15px;line-height:1.4}
+#list strong{font-size:28px;font-weight:900;color:var(--y);line-height:1}
+#map{position:relative;height:100%;background:#ffd668;font:inherit;z-index:0;overflow:hidden}
+#map.pick,#map.pick *{cursor:crosshair!important}
+.town{color:var(--c);font-size:13px;line-height:1;white-space:nowrap;pointer-events:none!important;text-shadow:0 0 3px var(--b),0 0 3px var(--b),0 0 4px var(--b)}
+.town i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--c);left:-2.5px;top:-2.5px}
+.town span{position:absolute;top:-7px;right:7px}.town.big{font-size:15px;font-weight:700}
+.pin{background:none;border:0}.pin:hover{z-index:9999!important}
+.pin img{position:absolute;width:54px!important;max-width:none!important;left:-27px;top:-52px;filter:drop-shadow(0 2px 0 #0006)}
+.pin::before{content:"";position:absolute;left:-7px;top:-11px;border:7px solid transparent;border-top:12px solid var(--r);border-bottom:0}
+.pin b{position:absolute;left:8px;top:-60px;background:var(--r);color:#fff;border-radius:11px;padding:2px 7px;font-size:14px;font-weight:900;line-height:1.3}
+.pin span{position:absolute;right:28px;top:-42px;background:var(--c);color:var(--b);border-radius:10px;padding:4px 10px;white-space:nowrap;font-weight:700;font-size:15px;line-height:1.3;display:none}
+.pin.named span,.pin:hover span,.pin:focus-visible span,.pin.on span{display:block}
+.pin.on span{background:var(--r);color:#fff}
+.group{display:grid;place-content:center;text-align:center;border-radius:50%;background:var(--r);color:#fff;border:4px solid var(--y);font-weight:900;font-size:20px;line-height:1}
+.group small{font-size:13px;font-weight:500;margin-top:2px}
+.me{border-radius:50%;background:#fff;border:6px solid var(--r);box-shadow:0 0 0 3px #fff}
+.zoom{position:absolute;bottom:26px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:1000}
+.zoom button{background:var(--y);width:44px;padding:0;font-size:22px;font-weight:700;line-height:1}
+#all{width:auto;font-size:15px;padding:0 14px}
+#card{position:absolute;top:12px;right:12px;left:12px;max-width:340px;z-index:1000;background:var(--c);color:var(--b);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+#card h3{font-size:20px;line-height:1.2}#card strong{font-size:34px;font-weight:900;line-height:1;grid-row:span 2}
+#card div{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}#card .see{background:var(--b);color:var(--y)}
+.leaflet-cluster-anim .leaflet-marker-icon,.leaflet-cluster-anim .leaflet-marker-shadow{transition:transform .25s ease-out,opacity .25s ease-in}
+.leaflet-control-attribution{font:11px Rubik,Arial,sans-serif}
+#review{background:var(--b);color:var(--c);padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.head{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+h2{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:900}
+.avg{display:flex;align-items:center;gap:14px}.avg b{font-size:clamp(56px,8vw,92px);line-height:.85;font-weight:900;color:var(--y)}
+.avg span{max-width:17ch;font-size:15px;line-height:1.35}
+.in h3{font-size:21px;margin-bottom:10px}
+.shot img{width:100%;border-radius:18px}.shot p{font-size:14px;margin-top:8px}
+.dish{padding:14px 0;border-top:1px solid #7a4a30}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px;font-weight:700}
+.row small{font-weight:400;font-size:15px;white-space:nowrap}
+.dish p{font-size:16px;max-width:60ch}
+.sc{display:flex;align-items:center;gap:8px;flex:none}
+.five{position:relative;width:130px;height:26px;background:url(burger.webp) right/26px 26px repeat-x;filter:none}
+.five.off{filter:grayscale(1) brightness(.6);opacity:.55;position:absolute;inset:0}
+.wrap{position:relative;width:130px;height:26px}.wrap .five:last-child{position:absolute;right:0;top:0}
+.sc b{min-width:1.7em;text-align:left;color:var(--y);font-size:20px}
+.sides{margin-top:26px}.info{margin-top:22px;display:grid;gap:4px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.links a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:22px;background:var(--y);color:var(--b);font-weight:700;text-decoration:none}
+.links a.go{background:var(--r);color:#fff}
+footer{padding:clamp(32px,4vw,56px) max(5vw,16px)}
+footer>div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:24px 64px;justify-content:space-between;align-items:center}
+footer p{max-width:52ch;margin-top:10px}footer .links{margin:0}footer .links a{background:var(--b);color:var(--y)}
+footer small{flex-basis:100%;font-size:13px}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr);height:auto}.say{padding:20px 16px}.ttl img{width:92px}h1{font-size:32px}#list{max-height:236px;flex:none}#map{height:68vh;min-height:440px}.in{grid-template-columns:minmax(0,1fr)}.dish .row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<main>
+<section class="top">
+ <div class="say">
+  <div class="ttl"><img src="hosts.webp" alt="שני המנחים של קרניבורגרים בתוך לחמניית המבורגר" width="314" height="345"><h1>מפת ההמבורגרים של קרניבורגרים</h1></div>
+  <div class="find"><label for="q">איפה אתם?</label>
+   <input id="q" type="search" placeholder="עיר, יישוב או שם של מסעדה" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+   <ul id="sug" role="listbox" hidden></ul></div>
+  <div class="acts"><button id="gps" hidden>המיקום שלי</button><button id="tap" aria-pressed="false">סימון מיקום על המפה</button><button id="clear" hidden>ניקוי</button></div>
+  <p id="msg" role="status"></p>
+  <ul id="list"></ul>
+ </div>
+ <div id="map" role="region" aria-label="מפת ישראל עם ההמבורגריות שביקרנו בהן">
+  <div class="zoom"><button id="zin" aria-label="התקרבות">+</button><button id="zout" aria-label="התרחקות">−</button><button id="all">כל הארץ</button></div>
+  <div id="card" hidden></div>
+ </div>
+</section>
+<section id="review"></section>
+</main>
+<footer><div>
+ <div><h2>לאן ניסע עכשיו?</h2><p>מכירים המבורגרייה שחייבת להיות על המפה? כתבו לנו בתגובות לסרטונים.</p></div>
+ <div class="links"><a href="https://www.youtube.com/@karniburgerim">YouTube</a><a href="https://www.instagram.com/karniburgerim/">Instagram</a><a href="https://www.tiktok.com/@karniburgerim">TikTok</a><a href="https://www.facebook.com/karniburgerim">Facebook</a></div>
+ <small>רק ההמבורגרים נכנסים לממוצע, בלי תוספות ומנות אחרות. התמונות נוצרו בעזרת AI. נתוני המפה: OpenStreetMap ו-Overture Maps.</small>
+</div></footer>
+<script src="leaflet.js"></script>
+<script src="leaflet.markercluster.js"></script>
+<script src="geo.js"></script><script src="towns.js"></script><script src="places.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const avg=p=>p.burgers.reduce((s,b)=>s+b.score,0)/p.burgers.length,num=n=>String(+n.toFixed(2));
+const places=PLACES.slice().sort((a,b)=>avg(b)-avg(a)),byId=id=>places.find(p=>p.id===id);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// מפה
+const dec=s=>{const o=[];let i=0,y=0,x=0;const n=()=>{let b,k=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<k;k+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(i<s.length){y+=n();x+=n();o.push([y/1e5,x/1e5])}return o};
+const country=[[29.45,34.2],[33.36,35.92]];
+const map=L.map('map',{zoomControl:false,preferCanvas:true,minZoom:6,maxZoom:15,zoomSnap:.25,zoomDelta:1,wheelPxPerZoomLevel:90,maxBounds:[[28.7,32.6],[34.3,37.5]],maxBoundsViscosity:.8,zoomAnimation:!still,fadeAnimation:!still});
+map.attributionControl.setPrefix('').addAttribution('© OpenStreetMap, Overture Maps');
+const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
+const base=L.canvas({padding:.4}),land=(k,c)=>L.polygon(GEO[k].map(p=>p.map(dec)),{renderer:base,stroke:true,weight:1,color:c,fillColor:c,fillOpacity:1,interactive:false,smoothFactor:.7}).addTo(map);
+land('near',col('--y2'));land('il',col('--b'));land('ps',col('--b2'));
+const roads=GEO.roads.map((r,i)=>L.polyline(r.map(dec),{renderer:base,interactive:false,color:['#b5762f','#9a6029','#80491f','#6b3a1b'][i],smoothFactor:1.2}));
+const water=land('water','#ffd668');
+// כבישים נחשפים ככל שמתקרבים
+function drawRoads(){const z=map.getZoom();roads.forEach((r,i)=>{const on=z>=[7,8.5,9.5,10.5][i];if(on){r.setStyle({weight:Math.max(.8,(z-6)*[.55,.45,.4,.32][i])});if(!map.hasLayer(r))r.addTo(map)}else r.remove()});water.bringToFront()}
+// פינים וקבוצות
+const pins=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:z=>z<9?60:66,spiderfyOnMaxZoom:true,spiderfyDistanceMultiplier:1.8,animate:!still,
+ iconCreateFunction:c=>{const m=c.getAllChildMarkers(),top=Math.max(...m.map(k=>avg(k.place))),n=m.length,d=n<10?56:n<50?64:74;return L.divIcon({className:'group',iconSize:[d,d],html:`${n}<small>עד ${num(top)}</small>`})}});
+const mk={};
+places.forEach(p=>{const m=L.marker([p.lat,p.lon],{title:'',alt:p.name,riseOnHover:true,icon:L.divIcon({className:'pin',iconSize:[0,0],html:`<img src="burger.webp" alt=""><b>${num(avg(p))}</b><span>${esc(p.name)}</span>`})});m.place=p;m.on('click',()=>pick(p.id));m.on('add',()=>{const e=m.getElement();e.setAttribute('aria-label',`${p.name}, ${p.city}, ציון ממוצע ${num(avg(p))} מתוך 5`);e.classList.toggle('on',p.id===cur)});mk[p.id]=m;pins.addLayer(m)});
+pins.on('clusterkeypress',e=>e.originalEvent.key==='Enter'&&e.layer.zoomToBounds());
+// שמות: קודם פינים לפי ציון, ואז יישובים לפי גודל, רק מה שנכנס בלי חפיפה
+const towns=TOWNS.slice().sort((a,b)=>b[4]-a[4]),names=L.layerGroup().addTo(map);
+let cur=null,me=null,mePin=null;
+function label(){
+ drawRoads();const z=map.getZoom(),v=map.getBounds().pad(.05),used=[],hit=a=>used.some(b=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]),pt=(a,b)=>map.latLngToContainerPoint([a,b]);
+ pins._featureGroup.eachLayer(m=>{const q=map.latLngToContainerPoint(m.getLatLng());used.push(m.place?[q.x-28,q.y-62,q.x+42,q.y+3]:[q.x-34,q.y-34,q.x+34,q.y+34])});
+ places.forEach(p=>{const e=mk[p.id].getElement();if(!e)return;const q=map.latLngToContainerPoint(mk[p.id].getLatLng()),w=p.name.length*9+22,a=[q.x-29-w,q.y-43,q.x-29,q.y-12],ok=a[0]>0&&!hit(a);e.classList.toggle('named',ok);if(ok)used.push(a)});
+ names.clearLayers();if(me){const q=map.latLngToContainerPoint(me);used.push([q.x-14,q.y-14,q.x+14,q.y+14])}
+ const min=z<8?100000:z<9?60000:z<10?25000:z<11?8000:z<12?1000:0;let n=0;
+ for(const t of towns){if(t[4]<min||n>45)break;if(!v.contains([t[2],t[3]]))continue;const q=pt(t[2],t[3]),big=t[4]>200000,w=t[0].length*(big?9:7.5)+8,a=[q.x-w-4,q.y-9,q.x+4,q.y+9];if(hit(a))continue;used.push(a);n++;L.marker([t[2],t[3]],{interactive:false,keyboard:false,zIndexOffset:-9999,icon:L.divIcon({className:'town'+(big?' big':''),iconSize:[0,0],html:`<i></i><span>${esc(t[0])}</span>`})}).addTo(names)}
+}
+// מרחק בקו אווירי, בק"מ
+const dist=p=>map.distance(me,[p.lat,p.lon])/1000,km=d=>d<1?'פחות מק"מ':(d<10?d.toFixed(1):Math.round(d))+' ק"מ';
+function list(){
+ const a=me?places.slice().sort((x,y)=>dist(x)-dist(y)):places;
+ $('#list').innerHTML=a.map(p=>`<li><button data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b>${esc(p.city)}${me?', '+km(dist(p)):''}</span><strong>${num(avg(p))}</strong></button></li>`).join('');
+ $('#list').scrollTop=0;return a;
+}
+function from(lat,lon,name){
+ me=L.latLng(lat,lon);if(mePin)mePin.remove();
+ mePin=L.marker(me,{interactive:false,keyboard:false,icon:L.divIcon({className:'me',iconSize:[20,20]})}).addTo(map);
+ const a=list(),n=a[0];closeCard();
+ $('#msg').textContent=n?`הכי קרוב ${name}: ${n.name} ב${n.city}, ${km(dist(n))} בקו אווירי.`:'עוד אין מסעדות על המפה.';$('#clear').hidden=false;
+ if(a.length)map.fitBounds(L.latLngBounds([me,...a.slice(0,3).filter((p,i)=>!i||dist(p)<Math.max(15,dist(n)*2)).map(p=>[p.lat,p.lon])]),{paddingTopLeft:[60,90],paddingBottomRight:[60,50],maxZoom:13});
+}
+function reset(){me=null;if(mePin)mePin.remove();$('#q').value='';$('#clear').hidden=true;tap(false);closeCard();intro();list();home()}
+const intro=()=>$('#msg').textContent=places.length===1?'ביקרנו במקום אחד עד עכשיו.':`ביקרנו ב-${places.length} מקומות, מהציון הגבוה לנמוך.`;
+const home=()=>map.fitBounds(country,{padding:[8,8]});
+// חיפוש
+const nz=s=>s.toLowerCase().replace(/[^א-תa-z0-9\u0600-\u06ff]/g,'').replace(/יי/g,'י').replace(/וו/g,'ו');
+const idx=[...places.map(p=>({k:[nz(p.name)],n:p.name,s:p.city,id:p.id})),...towns.map(t=>({k:[nz(t[0]),nz(t[1])],n:t[0],s:'',t}))];
+let hits=[],at=0;
+function suggest(){
+ const q=nz($('#q').value);hits=q?[...idx.filter(o=>o.k.some(k=>k.startsWith(q))),...idx.filter(o=>!o.k.some(k=>k.startsWith(q))&&o.k.some(k=>k.includes(q)))]:[];
+ const ex=hits.filter(o=>o.k.includes(q));hits=[...ex,...hits.filter(o=>!ex.includes(o))].slice(0,6);at=0;const open=!!q;
+ $('#sug').hidden=!open;$('#q').setAttribute('aria-expanded',open);
+ $('#sug').innerHTML=hits.length?hits.map((o,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="${!i}"><span>${esc(o.n)}</span><small>${o.id?'מסעדה ב'+esc(o.s):'יישוב'}</small></li>`).join(''):'<li>לא מצאנו יישוב או מסעדה בשם הזה</li>';mark();
+}
+function mark(){[...$('#sug').children].forEach((e,i)=>e.setAttribute('aria-selected',!!hits.length&&i===at));hits.length&&!$('#sug').hidden?$('#q').setAttribute('aria-activedescendant','o'+at):$('#q').removeAttribute('aria-activedescendant')}
+function shut(){$('#sug').hidden=true;$('#q').setAttribute('aria-expanded',false);$('#q').removeAttribute('aria-activedescendant')}
+function choose(o){if(!o)return;$('#clear').hidden=false;$('#q').value=o.n;shut();tap(false);o.id?pick(o.id):from(o.t[2],o.t[3],'ל'+o.n)}
+$('#q').addEventListener('input',suggest);$('#q').addEventListener('focus',()=>$('#q').value&&suggest());$('#q').addEventListener('blur',()=>setTimeout(shut,150));
+$('#q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(hits.length){at=(at+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;mark()}e.preventDefault()}else if(e.key==='Enter')choose(hits[at]);else if(e.key==='Escape')shut()});
+$('#sug').addEventListener('pointerdown',e=>{e.preventDefault()});$('#sug').addEventListener('click',e=>{const l=e.target.closest('[data-i]');if(l)choose(hits[+l.dataset.i])});
+// מיקום: סימון על המפה עובד תמיד. GPS מופיע רק כשהדפדפן מרשה לדף להשתמש בו
+let picking=false;
+function tap(on){picking=on;$('#tap').setAttribute('aria-pressed',on);$('#map').classList.toggle('pick',on);if(on)$('#msg').textContent='לחצו על המקום שלכם במפה.'}
+$('#tap').onclick=()=>{const on=!picking;tap(on);if(!on)intro();else if(innerWidth<=700)$('#map').scrollIntoView()};
+map.on('click',e=>{if(!picking)return;tap(false);$('#q').value='';from(e.latlng.lat,e.latlng.lng,'לנקודה שסימנתם')});
+const pol=document.permissionsPolicy||document.featurePolicy;
+if(navigator.geolocation&&isSecureContext&&(pol?pol.allowsFeature('geolocation'):self===top)){$('#gps').hidden=false;$('#gps').onclick=()=>{$('#msg').textContent='מאתר את המיקום שלכם…';navigator.geolocation.getCurrentPosition(p=>{$('#q').value='';tap(false);from(p.coords.latitude,p.coords.longitude,'אליכם')},()=>{$('#msg').textContent='לא הצלחנו לקבל מיקום. חפשו עיר או סמנו על המפה.'},{timeout:10000,maximumAge:300000})}}
+// בחירת מסעדה
+function closeCard(){$('#card').hidden=true;if(cur&&mk[cur].getElement())mk[cur].getElement().classList.remove('on');cur=null}
+function pick(id){
+ const p=byId(id);if(!p)return;closeCard();cur=id;show(id);
+ $('#card').innerHTML=`<h3>${esc(p.name)}</h3><strong>${num(avg(p))}</strong><p>${esc(p.city)}${me?', '+km(dist(p)):''}</p><div><button class="see">לביקורת המלאה</button><button class="x">סגירה</button></div>`;$('#card').hidden=false;
+ const on=()=>{if(cur!==id)return;const e=mk[id].getElement();if(e)e.classList.add('on');label()};
+ const near=()=>cur===id&&pins.zoomToShowLayer(mk[id],on);
+ if(map.getZoom()<12){map.once('moveend',()=>setTimeout(near,300));map.setView([p.lat,p.lon],13,{animate:!still})}else{map.panTo([p.lat,p.lon],{animate:false});near()}
+}
+$('#card').addEventListener('click',e=>{if(e.target.matches('.x'))closeCard();if(e.target.matches('.see'))$('#review').scrollIntoView()});
+L.DomEvent.disableClickPropagation($('#card'));L.DomEvent.disableClickPropagation($('.zoom'));L.DomEvent.disableScrollPropagation($('#card'));
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tap(false);pick(b.dataset.id);if(innerWidth<=700)$('#map').scrollIntoView()});
+$('#zin').onclick=()=>map.zoomIn();$('#zout').onclick=()=>map.zoomOut();$('#all').onclick=home;$('#clear').onclick=reset;
+const score=n=>`<span class="sc" role="img" aria-label="${num(n)} מתוך 5"><span class="wrap"><span class="five off"></span><span class="five" style="width:${n*26}px"></span></span><b>${num(n)}</b></span>`;
+const dish=d=>`<li class="dish"><div class="row"><span>${esc(d.name)}${d.price?` <small>${+d.price} ₪</small>`:''}</span>${score(d.score)}</div>${d.text?`<p>${esc(d.text)}</p>`:''}</li>`;
+function show(id){
+ const p=byId(id);if(!p)return;
+ $('#review').innerHTML=`<div class="in"><div class="head"><div><h2>${esc(p.name)}</h2><p>${esc(p.city)}, ${esc(p.date)}</p></div><div class="avg"><b>${num(avg(p))}</b><span>ממוצע של ${p.burgers.length===1?'המבורגר אחד':p.burgers.length+' המבורגרים'}</span></div></div>
+ <div><div class="shot">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.photoAlt||'')}">`:''}</div><div class="info"><p>${esc(p.address)}</p><p>טלפון <bdi>${esc(p.phone)}</bdi></p><p>${esc(p.kosher)}. המחירים לפי התפריט, ${esc(p.date)}.</p></div><div class="links"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.address)}">ניווט</a>${Object.entries(p.videos).map(([n,u])=>`<a href="${esc(u)}">${esc(n)}</a>`).join('')}</div></div>
+ <div><h3>ההמבורגרים</h3><ul>${p.burgers.map(dish).join('')}</ul>${p.sides.length?`<h3 class="sides">מסביב להמבורגר (לא נכנס לממוצע)</h3><ul>${p.sides.map(dish).join('')}</ul>`:''}</div></div>`;
+}
+home();map.addLayer(pins);map.on('zoomend moveend',label);pins.on('animationend spiderfied unspiderfied',label);label();
+const ro=new ResizeObserver(()=>{map.invalidateSize();if(!me&&!cur)home()});ro.observe($('#map'));
+$('.say').classList.toggle('few',places.length<4);
+intro();list();if(places[0])show(places[0].id);
+}
+</script></body></html>
