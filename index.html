@@ -221,7 +221,7 @@ const dish=d=>`<li class="dish"><div class="row"><span>${esc(d.name)}${d.price?`
 function show(id){
  const p=byId(id);if(!p)return;if(p.todo)return showTodo(p);
  $('#review').innerHTML=`<div class="in"><div class="head"><div><h2><bdi>${esc(p.name)}</bdi></h2><p>${esc(p.city)}, ${esc(p.date)}</p></div><div class="avg"><b>${num(avg(p))}</b><span>ממוצע של ${p.burgers.length===1?'המבורגר אחד':p.burgers.length+' המבורגרים'}, לפי הטעם שלנו בלבד</span></div></div>
- <div><div class="shot">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.photoAlt||'')}">`:''}</div><div class="info"><p>${esc(p.address)}</p><p>טלפון <bdi>${esc(p.phone)}</bdi></p><p>${esc(p.kosher)}. המחירים לפי התפריט, ${esc(p.date)}.</p></div><div class="links"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.address)}">ניווט</a>${Object.entries(p.videos).map(([n,u])=>`<a href="${esc(u)}">${esc(n)}</a>`).join('')}</div></div>
+ <div><div class="shot">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.photoAlt||'')}">`:''}</div><div class="info"><p>${esc(p.address)}</p>${p.phone?`<p>טלפון <bdi>${esc(p.phone)}</bdi></p>`:''}<p>${esc(p.kosher)}. ${esc(p.prices||'המחירים לפי התפריט')}, ${esc(p.date)}.</p></div><div class="links"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.address)}">ניווט</a>${Object.entries(p.videos).map(([n,u])=>`<a href="${esc(u)}">${esc(n)}</a>`).join('')}</div></div>
  <div><h3>ההמבורגרים</h3><ul>${p.burgers.map(dish).join('')}</ul>${p.sides.length?`<h3 class="sides">מסביב להמבורגר (לא נכנס לממוצע)</h3><ul>${p.sides.map(dish).join('')}</ul>`:''}</div></div>`;
 }
 function showTodo(p){
