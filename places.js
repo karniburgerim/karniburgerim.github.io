@@ -49,6 +49,10 @@ window.PLACES = [
       { name: 'צ\'יפס', score: 3.5 }
     ],
     videos: {
+      YouTube: 'https://youtube.com/shorts/i12rriswUyM',
+      Instagram: 'https://www.instagram.com/karniburgerim/reel/DhsGjD-CP0S/',
+      TikTok: 'https://www.tiktok.com/@karniburgerim/video/7726146427306528020',
+      Facebook: 'https://www.facebook.com/reel/1514187310812578/'
     }
   }
 ];
